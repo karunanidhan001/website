@@ -25,19 +25,19 @@ export interface RequestOptions {
 }
 
 function buildUrl(path: string, query?: RequestOptions["query"]) {
-  const url = new URL(path.replace(/^\//, ""), ensureTrailingSlash(API_BASE_URL));
+  const base = API_BASE_URL.replace(/\/+$/, "");
+  const search = new URLSearchParams();
   if (query) {
     for (const [key, value] of Object.entries(query)) {
       if (value === undefined) continue;
-      url.searchParams.set(key, String(value));
+      search.set(key, String(value));
     }
   }
-  return url.toString();
-}
-
-function ensureTrailingSlash(base: string) {
-  if (!base) return "/";
-  return base.endsWith("/") ? base : `${base}/`;
+  const qs = search.toString();
+  // Plain string join (not `new URL(path, base)`): works with an empty base
+  // (same-origin relative URL) and preserves any path prefix on the base,
+  // e.g. an API Gateway stage like `/prod`.
+  return `${base}/${path.replace(/^\/+/, "")}${qs ? `?${qs}` : ""}`;
 }
 
 interface ErrorBody {

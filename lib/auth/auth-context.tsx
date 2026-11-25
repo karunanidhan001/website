@@ -75,9 +75,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const attempt = (async () => {
       try {
-        const data = await apiRequest<{ accessToken: string }>("/api/auth/refresh", {
-          method: "POST",
-        });
+        // Must hit this app's own route handler (same origin, so the httpOnly
+        // refresh cookie is sent) — not apiRequest, which prefixes the backend URL.
+        const response = await fetch("/api/auth/refresh", { method: "POST" });
+        if (!response.ok) throw new Error(`Refresh failed (${response.status})`);
+        const data = (await response.json()) as { accessToken: string };
         setAccessToken(data.accessToken);
         scheduleRefresh(data.accessToken);
         setStatus("authenticated");

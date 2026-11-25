@@ -123,8 +123,13 @@ refreshes directly against Cognito — don't follow that part).
     depending on which handler produced them (some include `total`, some don't — see
     "Notes for frontend implementation" in `docs/API_MAP.md`). Always pass raw list responses
     through this before using them, so calling code never has to branch on `total` presence.
-  - No auth/session handling yet — `accessToken` is an optional per-call param on
-    `RequestOptions`, not sourced from any session store.
+  - `apiRequest` itself is session-agnostic (`accessToken` is an optional per-call param). In
+    components, call the API through `useAuth().authFetch()`, which attaches the in-memory
+    access token and retries once after a refresh on `401`.
+  - `apiRequest` always prefixes `NEXT_PUBLIC_API_BASE_URL` — never use it for this app's own
+    `/api/*` route handlers (use plain `fetch`), or the call goes to the Lambda instead.
+- shadcn `CommandDialog` (radix-nova generation) does **not** wrap children in `<Command>` —
+  wrap them yourself or `CommandInput` crashes ("reading 'subscribe'").
 
 ## Commands
 
