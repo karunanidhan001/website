@@ -1,20 +1,22 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/lib/auth/auth-context";
 import { classifyAuthError, type AuthErrorInfo } from "@/lib/auth/errors";
 import type { EnterpriseMeResponse } from "@/lib/types";
+import { AuthShell, FormError, FormNotice } from "./auth-shell";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { login, authFetch, setEnterpriseProfile } = useAuth();
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => searchParams.get("email") ?? "");
+  const justVerified = searchParams.get("verified") === "1";
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<AuthErrorInfo | null>(null);
@@ -46,60 +48,74 @@ export function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-background px-4">
-      <div className="w-full max-w-sm rounded-card border border-border bg-card p-8 shadow-sm">
-        <div className="mb-6 flex flex-col items-center gap-3 text-center">
-          <div className="flex size-12 items-center justify-center rounded-card bg-gradient-primary">
-            <ShieldCheck className="size-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold text-foreground">WarAunty for Business</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Sign in to your enterprise account</p>
-          </div>
+    <AuthShell
+      title="WarAunty for Business"
+      subtitle="Sign in to your enterprise account"
+      footer={
+        <>
+          New to WarAunty?{" "}
+          <Link href="/signup" className="font-medium text-primary-secondary hover:underline">
+            Register your company
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="email" className="text-sm font-medium text-foreground">
+            Company email
+          </label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            placeholder="ops@example.com"
+          />
         </div>
 
-        <form onSubmit={onSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="email" className="text-sm font-medium text-foreground">
-              Company email
-            </label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="ops@example.com"
-            />
-          </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="password" className="text-sm font-medium text-foreground">
+            Password
+          </label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            placeholder="••••••••"
+          />
+        </div>
 
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="password" className="text-sm font-medium text-foreground">
-              Password
-            </label>
-            <Input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              placeholder="••••••••"
-            />
-          </div>
+        {justVerified && !error ? (
+          <FormNotice>Email verified. Sign in to check your company&apos;s approval status.</FormNotice>
+        ) : null}
 
-          {error && (
-            <p role="alert" className="rounded-input bg-danger/10 px-3 py-2 text-sm text-danger">
-              {error.message}
-            </p>
-          )}
+        {error ? (
+          <FormError>
+            {error.message}
+            {error.code === "NOT_CONFIRMED" ? (
+              <>
+                {" "}
+                <Link
+                  href={`/signup/verify?email=${encodeURIComponent(email.trim())}`}
+                  className="font-medium underline"
+                >
+                  Enter verification code
+                </Link>
+              </>
+            ) : null}
+          </FormError>
+        ) : null}
 
-          <Button type="submit" disabled={submitting} className="mt-2 w-full rounded-button">
-            {submitting ? "Signing in…" : "Sign in"}
-          </Button>
-        </form>
-      </div>
-    </div>
+        <Button type="submit" disabled={submitting} className="mt-2 w-full rounded-button">
+          {submitting ? "Signing in…" : "Sign in"}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }

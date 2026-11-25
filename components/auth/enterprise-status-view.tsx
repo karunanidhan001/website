@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Ban,
@@ -131,6 +132,13 @@ export function EnterpriseStatusView() {
         )}
 
         <div className="mt-6 flex flex-col gap-2">
+          {me.approvalStatus === "EMAIL_PENDING" ? (
+            <Button asChild className="rounded-button">
+              <Link href={`/signup/verify?email=${encodeURIComponent(me.enterpriseProfile.companyEmail ?? "")}`}>
+                Enter verification code
+              </Link>
+            </Button>
+          ) : null}
           <Button variant="outline" onClick={() => void refresh()} disabled={refreshing} className="rounded-button">
             <RefreshCw className={`size-4 ${refreshing ? "animate-spin" : ""}`} />
             {refreshing ? "Checking…" : "Check status"}

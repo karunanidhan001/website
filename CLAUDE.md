@@ -129,8 +129,18 @@ refreshes directly against Cognito — don't follow that part).
 - `lib/auth/errors.ts` classifies login failures into the same taxonomy the Android app uses
   (`AuthException`: invalid credentials / not confirmed / too many requests / network / server) —
   extend this rather than inventing new error shapes if new auth-adjacent flows are added.
-- No signup/email-verification UI exists yet — `EMAIL_PENDING` on the status page just displays
-  copy, it doesn't let the user submit a confirmation code.
+- **Signup**: `/signup` (`components/auth/signup-form.tsx`) → `POST /enterprise/auth/signup`
+  called straight from the browser (public, CORS-enabled, returns no tokens — no route handler
+  needed). Then the same component switches to the code step (`verify-email-form.tsx` →
+  `POST /enterprise/auth/confirm`) and, on success, signs in with the password still held in
+  memory and routes like login does (normally to the status page, PENDING_APPROVAL).
+  `/signup/verify?email=` is the standalone version (no password available → sends to
+  `/login?verified=1&email=`); linked from login's NOT_CONFIRMED error and the EMAIL_PENDING
+  status page. Error copy: `lib/auth/signup.ts`.
+- **No "resend code" endpoint exists in the backend.** An expired code currently dead-ends at
+  "contact support" — add a Lambda route (Cognito `ResendConfirmationCode`) before launch.
+- Client-side signup validation is stricter than the backend's (15-char GSTIN pattern, 10-digit
+  phone vs the Lambda's >=10 / >=7 chars) — intentional, Indian companies only.
 
 ## API client
 
@@ -151,6 +161,15 @@ refreshes directly against Cognito — don't follow that part).
     `/api/*` route handlers (use plain `fetch`), or the call goes to the Lambda instead.
 - shadcn `CommandDialog` (radix-nova generation) does **not** wrap children in `<Command>` —
   wrap them yourself or `CommandInput` crashes ("reading 'subscribe'").
+
+## Backend / environment notes
+
+- `web/.env.local` (gitignored) points `NEXT_PUBLIC_API_BASE_URL` at the **live production**
+  API (`API_BASE_URL` in `GuaranteeHai2/gradle.properties`). Anything done in the portal
+  changes real data. When automating the browser, intercept mutating calls (signup, confirm,
+  claim actions) rather than letting them hit production.
+- API Gateway CORS: `access-control-allow-origin: *`, methods `DELETE,GET,OPTIONS,POST,PUT` —
+  **no PATCH**. Use the POST variants (e.g. `POST /enterprise/profile`) from the browser.
 
 ## Commands
 

@@ -315,3 +315,39 @@ export interface NormalizedList<T> {
   pageSize: number;
   total?: number;
 }
+
+// --- Enterprise signup / email confirmation (public, no JWT) ---
+
+export interface EnterpriseSignupRequest {
+  companyName: string;
+  companyEmail: string;
+  /** Cognito username; the backend uses companyEmail, send the same value. */
+  email: string;
+  /** Min 8 chars (enforced by the signup endpoint). */
+  password: string;
+  businessAddress: string;
+  /** Backend requires >= 10 chars, upper-cases it. */
+  gstNumber: string;
+  /** Backend requires >= 7 chars. */
+  phoneNumber: string;
+  companyWebsite: string;
+  authorizedRepresentative: string;
+}
+
+export interface EnterpriseSignupResponse {
+  ok: true;
+  userId: string;
+  userConfirmed: boolean;
+  approvalStatus: ApprovalStatus;
+  accessAllowed: boolean;
+  message: string;
+  enterpriseProfile: EnterpriseProfile;
+}
+
+export interface EnterpriseConfirmResponse {
+  ok: true;
+  approvalStatus: ApprovalStatus;
+  accessAllowed: boolean;
+  message: string;
+  enterpriseProfile: EnterpriseProfile;
+}
