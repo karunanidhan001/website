@@ -174,6 +174,7 @@ refreshes directly against Cognito — don't follow that part).
 ## Commands
 
 ```
+node scripts/approve-company.mjs   # approve/reject PENDING_APPROVAL companies (prod; needs a WarAunty admin login, no AWS CLI)
 pnpm dev         # http://localhost:3000, redirects "/" -> /dashboard
 pnpm build
 pnpm lint
