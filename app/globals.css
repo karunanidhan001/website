@@ -27,7 +27,7 @@
   --danger: #ef4444;
 
   --text: #ffffff;
-  --muted: #bfc3d6;
+  --text-secondary: #bfc3d6;
 
   --radius-card: 1.25rem;
   --radius-button: 1.125rem;
@@ -44,7 +44,12 @@
   --primary-foreground: #ffffff;
   --secondary: var(--surface-variant);
   --secondary-foreground: var(--text);
-  --muted-foreground: var(--muted);
+  /* shadcn convention: `muted` is a subtle BACKGROUND (selected command item,
+     ghost-button hover, skeleton), `muted-foreground` is secondary text. */
+  /* One step above surface-variant so it still shows on popovers/dialogs,
+     which use surface-variant as their own background. */
+  --muted: #323850;
+  --muted-foreground: var(--text-secondary);
   --accent: var(--surface-variant);
   --accent-foreground: var(--text);
   --destructive: var(--danger);
@@ -66,6 +71,17 @@
   --chart-3: var(--success);
   --chart-4: var(--warning);
   --chart-5: var(--danger);
+
+  /*
+   * Status fills for charts only (warranty health etc.). Deliberately NOT the
+   * brand --success/--warning: #22C55E vs #F59E0B fail colorblind (protan)
+   * separation on --card (dE 5.7). These pass (dE 15.2) via the dataviz
+   * validator against #1F2435. Badges/text keep using success/warning/danger.
+   */
+  --viz-good: #16a34a;
+  --viz-warning: #fbbf24;
+  --viz-critical: #ef4444;
+  --viz-neutral: #4b5068;
 }
 
 @theme inline {
@@ -89,6 +105,7 @@
   --color-destructive-foreground: var(--destructive-foreground);
 
   --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
 
@@ -115,6 +132,11 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+
+  --color-viz-good: var(--viz-good);
+  --color-viz-warning: var(--viz-warning);
+  --color-viz-critical: var(--viz-critical);
+  --color-viz-neutral: var(--viz-neutral);
 
   --radius-card: var(--radius-card);
   --radius-button: var(--radius-button);

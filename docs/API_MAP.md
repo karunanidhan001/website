@@ -209,7 +209,8 @@ interface EnterpriseStats {
   totalCustomers: number;
   totalRevenueProtected: number;
   activeWarranties: number;
-  // additional fields follow in enterpriseStats()
+  expiringSoon: number; // warranty ends within 30 days
+  expiredWarranties: number;
 }
 
 interface Paged<T> {

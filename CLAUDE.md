@@ -39,7 +39,8 @@ if branding changes). Hex values are wired into `app/globals.css` as CSS variabl
 | Warning | `#F59E0B` | `bg-warning` / `text-warning` |
 | Danger | `#EF4444` | `bg-danger` / `text-danger` (also mapped to shadcn's `destructive`) |
 | Primary text | `#FFFFFF` | `text-text` / `text-foreground` |
-| Secondary text | `#BFC3D6` | `text-muted` / `text-muted-foreground` |
+| Secondary text | `#BFC3D6` | `text-muted-foreground` (or `text-text-secondary`) |
+| Muted background | `#323850` (one step above surface variant) | `bg-muted` — shadcn's convention; **not** a text color |
 
 Gradient: `.bg-gradient-primary` utility (135deg, primary → primary-secondary).
 
@@ -49,6 +50,12 @@ Radius scale (design system's dp values, converted to rem): `rounded-card` (20px
 When the palette changes, edit only the hex values in the `:root` block at the top of
 `app/globals.css` — everything else (shadcn tokens, sidebar tokens, chart tokens) derives from
 those via `var()`, so it propagates automatically.
+
+Chart-only status fills: `bg-viz-good` / `bg-viz-warning` / `bg-viz-critical` / `bg-viz-neutral`.
+Use these for chart marks (segmented bars etc.), **not** the brand success/warning — those two
+fail colorblind separation next to each other on `bg-card`. Badges and text keep using
+`success`/`warning`/`danger`. Validated with the dataviz skill's `validate_palette.js` against
+`#1F2435`; re-run it if either palette changes.
 
 ## App shell
 
@@ -67,6 +74,20 @@ those via `var()`, so it propagates automatically.
   `useAuth().status` and bounces to `/login` client-side if the session turns out to be invalid
   (see Auth section below for why this exists alongside middleware).
 - `Topbar` reads `enterpriseProfile` from `useAuth()` and wires "Sign out" to `logout()`.
+
+## Dashboard (`/dashboard`)
+
+- `components/dashboard/dashboard-view.tsx` (client) loads `GET /enterprise/dashboard` and
+  `GET /enterprise/analytics` in parallel via `authFetch`. Analytics is optional: if it fails,
+  only the trend + "most claimed products" panels show an "unavailable" note. A `403` from the
+  dashboard call means the company isn't ACTIVE any more → links to `/enterprise/status`.
+- Charts are plain divs (no chart library): `ClaimsTrend` (columns), `WarrantyHealth` (tall
+  segmented bar), `RankedBars` (horizontal bars, reusable). Each has a visually hidden `<table>`
+  carrying the same data for screen readers — keep that when adding charts.
+- Shared helpers: `lib/format.ts` (en-IN numbers, INR lakh/crore compact, dates),
+  `lib/claims.ts` (claim status → group, mirroring the Lambda's `CLAIM_STATUS_GROUPS`),
+  `components/portal/status-badge.tsx` (`ClaimStatusBadge`, `WarrantyStatusBadge` — icon + label,
+  never color alone). Reuse these on the Claims/Assets pages.
 
 ## Auth
 

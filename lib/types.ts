@@ -244,6 +244,25 @@ export interface EnterpriseStats {
   totalCustomers: number;
   totalRevenueProtected: number;
   activeWarranties: number;
+  expiringSoon: number;
+  expiredWarranties: number;
+}
+
+export interface WarrantyActivityItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  status: WarrantyStatus;
+  date: string;
+}
+
+export interface EnterpriseDashboardResponse {
+  ok: true;
+  enterpriseProfile: EnterpriseProfile;
+  stats: EnterpriseStats;
+  recentRegistrations: Product[];
+  recentClaims: Claim[];
+  recentWarrantyActivity: WarrantyActivityItem[];
 }
 
 export interface EnterpriseAnalytics {
