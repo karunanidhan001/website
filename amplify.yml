@@ -1,0 +1,39 @@
+# AWS Amplify Hosting build for the seller (enterprise) portal, apps/seller.
+# The owner and admin sites are not hosted from here.
+#
+# Settings come from the Amplify console (Hosting → Environment variables), none of them secret:
+#   NEXT_PUBLIC_API_BASE_URL   the WarAunty API (also built into the browser bundle)
+#   ALLOWED_HOSTS              hosts the site answers to, e.g. waraunty.in,www.waraunty.in,main.<id>.amplifyapp.com
+#   COGNITO_CLIENT_ID          app client id, used only to revoke tokens at sign-out
+#   COGNITO_REGION             ap-south-1
+#   AMPLIFY_MONOREPO_APP_ROOT  apps/seller (the console sets it)
+# Never put secrets in these: Amplify writes them into the deployed bundle (.env.production).
+version: 1
+applications:
+  - appRoot: apps/seller
+    frontend:
+      buildPath: /
+      phases:
+        preBuild:
+          commands:
+            - nvm install 22 && nvm use 22
+            - corepack enable
+            - corepack prepare pnpm@12.23.0 --activate
+            # Amplify needs a hoisted node_modules for pnpm workspaces. Set here, in the
+            # build only, so local installs keep pnpm's default (isolated) layout.
+            - echo "node-linker=hoisted" >> .npmrc
+            - pnpm install --frozen-lockfile
+        build:
+          commands:
+            # Next.js on Amplify only sees runtime settings written to .env.production.
+            # Copy exactly these four, by name, so nothing else from the build env leaks in.
+            - env | grep -E '^(NEXT_PUBLIC_API_BASE_URL|ALLOWED_HOSTS|COGNITO_CLIENT_ID|COGNITO_REGION)=' > apps/seller/.env.production
+            - pnpm --filter @warraunty/seller build
+      artifacts:
+        baseDirectory: apps/seller/.next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
+          - apps/seller/.next/cache/**/*

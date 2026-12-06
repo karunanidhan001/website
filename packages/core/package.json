@@ -1,0 +1,40 @@
+{
+  "name": "@warraunty/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared by both WarAunty websites: design tokens, UI primitives, API client, types, warranty and machine-tree logic. Ships TypeScript source; each app transpiles it (transpilePackages).",
+  "exports": {
+    "./api": "./src/api.ts",
+    "./claims": "./src/claims.ts",
+    "./equipment": "./src/equipment.ts",
+    "./format": "./src/format.ts",
+    "./theme": "./src/theme.tsx",
+    "./types": "./src/types.ts",
+    "./ui/*": "./src/ui/*.tsx",
+    "./tokens.css": "./src/styles/tokens.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test --no-warnings src/"
+  },
+  "peerDependencies": {
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^0.544.0",
+    "radix-ui": "^1.8.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^0.544.0",
+    "radix-ui": "^1.8.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "typescript": "^5"
+  }
+}

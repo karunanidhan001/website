@@ -94,6 +94,11 @@ interface Product {
   enterpriseName?: string;
   consumerUserId?: string;
   consumerProductId?: string;
+  source?: string;   // "CONSUMER_REGISTRATION" on a seller's mirror of a customer's product
+  // Machine in a machine (owner side). Not yet in the deployed Lambda: until it ships, the
+  // API's publicProduct whitelist strips both, and every product reads as top level.
+  parentId?: string; // id of the product this one sits inside; "" / absent = top level
+  kind?: string;     // "GROUP" = a level that only holds products (plant, line); no warranty
   createdAt: string;
   updatedAt: string;
 }
@@ -780,6 +785,49 @@ interface AdminDeleteEnterpriseResponse {
   deleted: true;
   companyId: string;
 }
+```
+
+## Owner routes (consumer JWT; used by the app and the owner site)
+
+These read and write the caller's own `USER#<sub>` partition, identified only by the JWT `sub`.
+The owner site only reads.
+
+### GET /products
+
+```ts
+interface ListProductsResponse { items: Product[] } // every product, groups included, no paging
+```
+
+### POST /products (create or update, keyed by `id`)
+
+- A new non-GROUP product needs proof of purchase (`invoiceUrl`, `warrantyUrl` or `qrCode`),
+  else **422**.
+- `kind: "GROUP"` needs a `name`, skips the proof rule, duplicate detection and seller mapping,
+  and has every warranty/cost field blanked.
+- `parentId` / `kind` **absent from the body = keep the stored value** (older app builds don't
+  send them, and a re-save must not pull a part out of its machine). Sent = validated as below.
+
+### POST /products/{id}/parent
+
+```ts
+interface SetProductParentRequest { parentId: string } // "" = take it out of its machine
+interface SetProductParentResponse { ok: true; product: Product }
+```
+
+Errors: 400 self-parent, loop ("That would put a machine inside one of its own parts."), deeper
+than 4 levels, or parent is a seller's customer mirror; 404 parent not among the caller's
+products. Needs its own entry in Terraform `protected_routes` (API Gateway routes are explicit).
+
+### POST /products/{id}/delete
+
+Deleting a product that holds others lifts its children one level up (into the deleted
+product's own parent, or to the top). Children are never deleted with it.
+
+### POST /files/download
+
+```ts
+interface DownloadRequest { fileUrl: string }
+interface DownloadResponse { url: string } // short-lived signed URL; only the caller's own files
 ```
 
 ## Notes for frontend implementation

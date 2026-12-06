@@ -1,0 +1,292 @@
+/*
+ * Shared design tokens for both WarAunty websites (apps/seller, apps/owner).
+ * Imported by each app's app/globals.css after Tailwind itself. Change a colour here and it
+ * changes on both sites — re-run the dataviz palette validator for BOTH modes if you do.
+ */
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * WarAunty palette. Light mode is the Android app's own palette
+ * (GuaranteeHai2/app/src/main/res/values/colors.xml): deep teal #104442 on a warm
+ * near-white canvas #FBFAF6, white cards, the app's status colours. Where an app
+ * value fails a web job it's the nearest passing step instead, noted inline.
+ * Dark mode is still the earlier forest-green set.
+ *
+ * Every pairing below was measured, not eyeballed. Change a value here and
+ * re-check it: text needs 4.5:1 on its own surface, a chart fill needs 3:1,
+ * and any ink printed inside a fill needs 4.5:1 on that fill.
+ */
+:root {
+  color-scheme: light;
+
+  --background: #fbfaf6; /* app wa_background */
+  --surface: #f6f2e9; /* app wa_gradient_end: the sidebar, one step warmer than the canvas */
+  --surface-variant: #eef2f0; /* app wa_surface_variant */
+  --card: #ffffff; /* app wa_card */
+  --border: #e6e4db; /* app wa_field_stroke */
+
+  --primary: #104442; /* app wa_primary: white on it is 10.9:1 */
+  --primary-secondary: var(--primary);
+
+  --success: #1f745d; /* app wa_success, 5.4:1 on the canvas */
+  --warning: #986000; /* app wa_warning, 5.0:1 */
+  --danger: #a6554b; /* app wa_error, 5.0:1 */
+
+  --text: #1f1f1f; /* app wa_text_primary */
+  /* The app's secondary grey is 4.4:1 on the raised surface, so on the web it is
+     the muted role, and secondary text is one step darker. */
+  --text-secondary: #5c625e; /* 6.0:1 on the canvas */
+  --text-muted: #6b716d; /* app wa_text_secondary, 4.8:1 on the canvas, 5.0:1 on cards */
+
+  /* Chart fills (3:1 on a white card) + the ink that clears 4.5:1 inside each.
+     The app's amber (#F4B638) is 1.8:1 on white, too pale for a fill, so the
+     warning fill is the nearest amber that passes. Critical is the app's brick,
+     deepened so neighbouring segments stay apart for red-green colour blindness
+     (OKLab dE >= 17 for every adjacent pair, protan and deutan). */
+  --viz-good: #1f745d;
+  --viz-good-ink: #ffffff;
+  --viz-warning: #bf8210;
+  --viz-warning-ink: #1f1f1f;
+  --viz-critical: #943f36;
+  --viz-critical-ink: #ffffff;
+  --viz-neutral: #879090;
+  --viz-neutral-ink: #1f1f1f;
+
+  /* The top highlight on an active row: light from above, so it lifts on dark
+     and deepens on light. Teal-cast, like the app's card shadow. */
+  --row-highlight: rgb(16 68 66 / 6%);
+
+  --radius-card: 0.875rem;
+  --radius-button: 0.625rem;
+  --radius-input: 0.625rem;
+  --radius-dialog: 1rem;
+  --radius-sheet: 1.125rem;
+
+  /* shadcn token mapping */
+  --radius: var(--radius-button);
+  --foreground: var(--text);
+  --card-foreground: var(--text);
+  --popover: var(--card);
+  --popover-foreground: var(--text);
+  --primary-foreground: #ffffff;
+  --secondary: var(--surface-variant);
+  --secondary-foreground: var(--text);
+  /* shadcn convention: `muted` is a subtle BACKGROUND (selected command item,
+     ghost-button hover, skeleton), `muted-foreground` is secondary text. */
+  --muted: #eef2f0;
+  --muted-foreground: var(--text-secondary);
+  --accent: var(--surface-variant);
+  --accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --input: var(--surface-variant);
+  --ring: var(--primary);
+
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--card);
+  --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
+
+  /* One accent leads, the rest are neutral steps of the ramp. */
+  --chart-1: var(--primary);
+  --chart-2: #879090; /* 3.3:1 on a white card */
+  --chart-3: #a3aaa7;
+  --chart-4: #c4cac7;
+  --chart-5: #eef2f0;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #101613;
+  --surface: #0c110f;
+  --surface-variant: #202b25;
+  --card: #161e1a;
+  --border: rgb(240 234 216 / 10%);
+
+  /* #214539 is too dark to read on a dark surface — same hue, lifted. */
+  --primary: #57a880;
+  --primary-secondary: var(--primary);
+
+  --success: #57a880;
+  --warning: #fbbf24;
+  --danger: #f2696d;
+
+  --text: #f0ead8;
+  --text-secondary: #a8b1a9;
+  --text-muted: #86918a;
+
+  --viz-good: #57a880;
+  --viz-good-ink: #101613;
+  --viz-warning: #fbbf24;
+  --viz-warning-ink: #101613;
+  --viz-critical: #e5484d;
+  --viz-critical-ink: #101613;
+  --viz-neutral: #616b64;
+  --viz-neutral-ink: #f0ead8;
+
+  --row-highlight: rgb(240 234 216 / 12%);
+
+  --popover: var(--surface-variant);
+  --primary-foreground: #101613;
+  --destructive-foreground: #101613;
+  --muted: #202b25;
+  --sidebar-accent: var(--surface-variant);
+
+  --chart-2: #6b746d;
+  --chart-3: #5a615c;
+  --chart-4: #434c46;
+  --chart-5: #2c3630;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-surface: var(--surface);
+  --color-surface-variant: var(--surface-variant);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-secondary: var(--primary-secondary);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-viz-good: var(--viz-good);
+  --color-viz-good-ink: var(--viz-good-ink);
+  --color-viz-warning: var(--viz-warning);
+  --color-viz-warning-ink: var(--viz-warning-ink);
+  --color-viz-critical: var(--viz-critical);
+  --color-viz-critical-ink: var(--viz-critical-ink);
+  --color-viz-neutral: var(--viz-neutral);
+  --color-viz-neutral-ink: var(--viz-neutral-ink);
+
+  --radius-card: var(--radius-card);
+  --radius-button: var(--radius-button);
+  --radius-input: var(--radius-input);
+  --radius-dialog: var(--radius-dialog);
+  --radius-sheet: var(--radius-sheet);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* One easing curve across the whole app; durations come from the scale. */
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 150ms;
+
+  /* Archivo is loaded by each app's layout (next/font, with its width axis). */
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-heading: var(--font-sans);
+}
+
+/*
+ * Type scale, from the classic ladder: 12 meta · 14 body · 16 section · 21 lead · 36 title.
+ * The voice is a rating plate: titles, lead sentences, figures and serials are set
+ * semi-condensed; anything you read at length stays at normal width.
+ */
+@utility type-title {
+  font-size: 28px;
+  line-height: 1.05;
+  font-weight: 600;
+  font-stretch: 75%;
+  letter-spacing: -0.01em;
+  @media (width >= 40rem) {
+    font-size: 36px;
+  }
+}
+
+@utility type-lead {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 500;
+  font-stretch: 75%;
+  @media (width >= 40rem) {
+    font-size: 21px;
+  }
+}
+
+/* A figure in a tile or column header: big, condensed, tabular. */
+@utility type-figure {
+  font-weight: 600;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+}
+
+/* Text stamped on the asset itself (serials, claim references). */
+@utility type-plate {
+  font-weight: 500;
+  font-stretch: 75%;
+  letter-spacing: 0.03em;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  /* Figures line up in a column and never reflow as they tick. */
+  .nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+}
