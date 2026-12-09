@@ -1,6 +1,6 @@
 # apps/seller — WarAunty seller portal
 
-The enterprise (seller) portal, one of the two apps in this workspace — see `../../CLAUDE.md`
+The enterprise (seller) portal, the only app on this branch — see `../../CLAUDE.md`
 for the workspace layout and what lives in `@warraunty/core`. Next.js 15 (App Router) +
 TypeScript (strict) + Tailwind v4 + shadcn/ui (radix-nova style), pnpm. Light by default with a
 dark mode (see Design tokens).
@@ -283,7 +283,7 @@ on the auth routes, or AWS WAF rate rules), with Cognito's own lockout behind it
 the `$default` stage has **no throttling**, **no WAF**, and CORS `AllowOrigins: *`.
 
 Before deploying: set `ALLOWED_HOSTS` and `COGNITO_CLIENT_ID`; serve over HTTPS only.
-Dependency audit and deferrals: see `apps/admin/CLAUDE.md` (same lockfile).
+Dependency audit and deferrals: see `apps/admin/CLAUDE.md` on the `main` branch.
 
 ## API client
 
