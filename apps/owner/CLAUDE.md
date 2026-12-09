@@ -1,6 +1,6 @@
 # apps/owner — the equipment website
 
-Site 1 of the workspace (see `../../CLAUDE.md`). An owner — a person or a company using one
+The only app on this branch (see `../../CLAUDE.md`). An owner — a person or a company using one
 shared app login — signs in with **the same account as the Android app** and sees everything
 saved there, drawn as a machine-in-machine tree, plus renewals and analytics.
 
