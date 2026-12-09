@@ -28,7 +28,7 @@ const args = process.argv.slice(2);
 const userId = args.includes("--user") ? args[args.indexOf("--user") + 1] : "";
 const mode = args.includes("--api") ? "api" : args.includes("--delete") ? "delete" : "put";
 if (mode !== "api" && !TABLE) {
-  console.error("Set DATA_TABLE to the DynamoDB table name (see apps/admin/.env.local)");
+  console.error("Set DATA_TABLE to the DynamoDB table name");
   process.exit(1);
 }
 if (mode !== "api" && !userId) {
