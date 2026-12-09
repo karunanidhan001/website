@@ -1,23 +1,22 @@
-# WarAunty web — workspace
+# WarAunty web — company warranty management (branch `company-warranty-management`)
 
-Two websites that only **display** what the WarAunty Android app saved. The app is the only
+This branch holds **only the company (seller) portal**, `apps/seller`, plus the shared code it
+needs. The `main` branch has all three sites (owner, seller, admin).
+
+The WarAunty websites only **display** what the WarAunty Android app saved. The app is the only
 writer; the sites read the same backend (`GuaranteeHai2/backend/lambda/index.js`, API Gateway and DynamoDB
 table; their ids live only in the gitignored `.env.local` files).
 
 | | Who | Signs in with | Reads |
 |---|---|---|---|
-| `apps/owner` (:3001) | the owner of the equipment: a person, or a company on one shared app login | Cognito Hosted UI, the app's client (Google works) — same `sub` as the phone | `GET /products`, as a machine-in-machine tree |
 | `apps/seller` (:3000) | a manufacturer / seller company | `/enterprise/auth/login` | `/enterprise/*`: customers' registered warranties and claims |
-| `apps/admin` (:3002, local only) | the WarAunty team | `/auth/login`, EnterpriseAdmin group | `/enterprise/admin/companies/*`: approves or rejects seller companies |
 
-Each app has its own `CLAUDE.md` — read the one for the app you're changing.
+`apps/seller/CLAUDE.md` has the details for this site.
 
 ## Layout
 
 ```
 apps/seller        @warraunty/seller   the enterprise portal
-apps/owner         @warraunty/owner    the equipment website
-apps/admin         @warraunty/admin    company approvals, runs on this computer only (never deployed)
 packages/core      @warraunty/core     shared: tokens, theme, UI primitives, types, API client, tree logic
 docs/API_MAP.md    the backend's routes and shapes, for both apps
 ```
@@ -27,8 +26,6 @@ pnpm workspace (`pnpm-workspace.yaml`). From the root:
 ```
 pnpm install
 pnpm dev:seller      # http://localhost:3000
-pnpm dev:owner       # http://localhost:3001
-pnpm dev:admin       # http://localhost:3002
 pnpm typecheck | lint | build | test     # run in every package
 ```
 
@@ -56,7 +53,7 @@ Ships **TypeScript source**, not built JS, through explicit `exports` in its `pa
 Design tokens, theme and visual rules are documented once, in `apps/seller/CLAUDE.md`; the
 owner site uses the same ones.
 
-## Rules that span both apps
+## Rules
 
 - **Production data.** Both `.env.local` files point at the live API. When automating a
   browser, intercept mutating calls instead of letting them through.

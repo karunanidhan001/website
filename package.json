@@ -3,12 +3,10 @@
   "private": true,
   "scripts": {
     "dev:seller": "pnpm --filter @warraunty/seller dev",
-    "dev:owner": "pnpm --filter @warraunty/owner dev",
     "build": "pnpm -r build",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "dev:admin": "pnpm --filter @warraunty/admin dev"
+    "test": "pnpm -r test"
   },
   "packageManager": "pnpm@12.23.0"
 }
